@@ -660,15 +660,16 @@ with tab_vid:
     uploaded_vid = st.file_uploader("Unggah video aktivitas Sekolah Dasar (MP4/AVI/MOV)", type=["mp4", "avi", "mov"])
 
     if uploaded_vid is not None:
-        tfile = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4")
-        tfile.write(uploaded_vid.read())
-
         start_vid = st.button("▶️ Mulai Deteksi Video & Buat Laporan", type="primary")
         metric_box = st.empty()
         frame_box = st.empty()
 
         if start_vid:
-            cap = cv2.VideoCapture(tfile.name)
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tfile:
+                tfile.write(uploaded_vid.getvalue())
+                temp_vid_path = tfile.name
+
+            cap = cv2.VideoCapture(temp_vid_path)
             fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
             width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
             height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
