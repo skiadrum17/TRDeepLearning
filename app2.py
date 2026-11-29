@@ -715,6 +715,9 @@ with tab_vid:
             progress = st.progress(0, text="Memproses video...")
             frame_idx = 0
             tracking_active = enable_tracking
+            best_score = -1
+            best_frame_b = None
+            best_frame_a = None
 
             while cap.isOpened():
                 ret, frame = cap.read()
@@ -724,9 +727,9 @@ with tab_vid:
 
                 enhanced_frame = apply_enhancement(frame, enhance_method, brightness, contrast, clahe_clip)
 
-                # Deteksi Sebelum Enhancement (untuk perbandingan Excel)
+                # Deteksi Sebelum Enhancement (untuk perbandingan & preview kiri)
                 res_b = model.predict(frame, conf=conf_thresh, classes=coco_filter, verbose=False)
-                _, dets_b, reg_b, _ = process_frame_detections(
+                ann_b, dets_b, reg_b, _ = process_frame_detections(
                     frame, res_b, model, is_coco, selected_labels, regions, track_mode=False
                 )
 
@@ -744,6 +747,12 @@ with tab_vid:
                 ann_a, dets_a, reg_a, reg_ids_a = process_frame_detections(
                     enhanced_frame, res_a, model, is_coco, selected_labels, regions, track_mode=tracking_active
                 )
+
+                score = len(dets_b) + len(dets_a)
+                if score >= best_score:
+                    best_score = score
+                    best_frame_b = ann_b
+                    best_frame_a = ann_a
 
                 # Akumulasi data laporan
                 all_dets_before.extend(dets_b)
@@ -766,7 +775,14 @@ with tab_vid:
                                 r_n,
                                 f"{reg_a[r_n]} (Unik: {len(unique_reg_ids[r_n])})"
                             )
-                    frame_box.image(cv2.cvtColor(ann_a, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    with frame_box.container():
+                        c_left, c_right = st.columns(2)
+                        with c_left:
+                            st.subheader("Sebelum Enhancement")
+                            st.image(cv2.cvtColor(ann_b, cv2.COLOR_BGR2RGB), use_container_width=True)
+                        with c_right:
+                            st.subheader(f"Setelah Enhancement ({enhance_method})")
+                            st.image(cv2.cvtColor(ann_a, cv2.COLOR_BGR2RGB), use_container_width=True)
                     progress.progress(min(frame_idx / total_frames, 1.0), text=f"Memproses frame {frame_idx}/{total_frames}...")
 
             cap.release()
@@ -799,14 +815,23 @@ with tab_vid:
                 "excel_path": xlsx_path,
             })
 
-            st.success("Video selesai diproses dan otomatis tersimpan ke Riwayat Deteksi!")
-            st.download_button(
-                label="📥 Download Laporan Excel Video (Before vs After)",
-                data=excel_bytes,
-                file_name=f"laporan_video_sd_{entry_id}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                type="primary"
-            )
+            with metric_box.container():
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Total Deteksi (Sebelum)", len(all_dets_before))
+                m2.metric("Total Deteksi (Setelah)", len(all_dets_after), delta=len(all_dets_after) - len(all_dets_before))
+                m3.metric("Total Region Aktif", len(regions))
+
+            if best_frame_b is not None and best_frame_a is not None:
+                with frame_box.container():
+                    c_left, c_right = st.columns(2)
+                    with c_left:
+                        st.subheader("Sebelum Enhancement")
+                        st.image(cv2.cvtColor(best_frame_b, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    with c_right:
+                        st.subheader(f"Setelah Enhancement ({enhance_method})")
+                        st.image(cv2.cvtColor(best_frame_a, cv2.COLOR_BGR2RGB), use_container_width=True)
+
+            st.success("Video selesai diproses dan otomatis tersimpan! Untuk mengunduh video & laporan Excel, silakan buka tab **🗂️ Riwayat Deteksi**.")
 
 
 # ------------------------------------------
