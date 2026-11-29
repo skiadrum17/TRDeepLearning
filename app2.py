@@ -190,9 +190,11 @@ os.makedirs(HISTORY_DIR, exist_ok=True)
 SD_TARGET_CLASSES = [
     "Siswa Seragam Merah Putih",
     "Siswa Seragam Pramuka",
-    "Guru",
     "Tas Sekolah",
+    "Sepeda",
     "Buku",
+    "Lapangan",
+    "Guru",
     "Kursi Kelas",
     "Meja Kelas",
     "Botol Minum",
@@ -200,7 +202,10 @@ SD_TARGET_CLASSES = [
 
 # Mapping class COCO ke kelas SD (untuk mode demo jika belum pakai custom best.pt)
 COCO_TO_SD = {
+    1: "Sepeda",
     24: "Tas Sekolah",
+    26: "Tas Sekolah",
+    28: "Tas Sekolah",
     39: "Botol Minum",
     56: "Kursi Kelas",
     60: "Meja Kelas",
@@ -519,7 +524,7 @@ with st.sidebar:
     selected_labels = st.multiselect(
         "Filter Kelas Objek SD",
         options=available_labels,
-        default=available_labels[:4] if len(available_labels) >= 4 else available_labels
+        default=available_labels
     )
 
     st.divider()
@@ -575,7 +580,7 @@ with tab_img:
         h, w = orig_bgr.shape[:2]
         regions = build_regions(w, h, region_configs)
 
-        coco_filter = [0, 24, 39, 56, 60, 73] if is_coco else None
+        coco_filter = [0] + list(COCO_TO_SD.keys()) if is_coco else None
 
         # 1. Deteksi SEBELUM Enhancement
         res_before = model.predict(orig_bgr, conf=conf_thresh, classes=coco_filter, verbose=False)
@@ -675,7 +680,7 @@ with tab_vid:
             writer = cv2.VideoWriter(out_vid_path, fourcc, fps, (width, height))
 
             regions = build_regions(width, height, region_configs)
-            coco_filter = [0, 24, 39, 56, 60, 73] if is_coco else None
+            coco_filter = [0] + list(COCO_TO_SD.keys()) if is_coco else None
 
             all_dets_before = []
             all_dets_after = []
