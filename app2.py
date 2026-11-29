@@ -540,20 +540,43 @@ with st.sidebar:
     st.divider()
     st.header("📍 Region")
     enable_tracking = st.checkbox("Aktifkan Object Tracking (Video)", value=True)
-    num_regions = st.slider("Jumlah Zona Pantau (Region)", 1, 3, 2)
 
-    default_zones = [
-        ("Region 1", (5, 45), (20, 85)),
-        ("Region 2", (55, 95), (20, 85))
-    ]
+    if "regions_list" not in st.session_state:
+        st.session_state["regions_list"] = [
+            {"id": 1, "name": "Region 1", "x": (5, 45), "y": (20, 85)},
+            {"id": 2, "name": "Region 2", "x": (55, 95), "y": (20, 85)},
+        ]
+        st.session_state["next_region_id"] = 3
+
+    if st.button("➕ Tambah Region", use_container_width=True):
+        rid = st.session_state["next_region_id"]
+        st.session_state["next_region_id"] += 1
+        st.session_state["regions_list"].append({
+            "id": rid,
+            "name": f"Region {rid}",
+            "x": (25, 75),
+            "y": (25, 75),
+        })
 
     region_configs = []
-    for i in range(num_regions):
-        with st.expander(f"Pengaturan Region {i + 1}", expanded=(i == 0)):
-            z_name = st.text_input(f"Nama Region {i + 1}", value=default_zones[i][0], key=f"rname_{i}")
-            z_x = st.slider(f"Horizontal (%) R{i + 1}", 0, 100, default_zones[i][1], key=f"rx_{i}")
-            z_y = st.slider(f"Vertikal (%) R{i + 1}", 0, 100, default_zones[i][2], key=f"ry_{i}")
-            region_configs.append({"name": z_name, "x": z_x, "y": z_y})
+    delete_idx = None
+    for i, reg in enumerate(st.session_state["regions_list"]):
+        rid = reg["id"]
+        with st.expander(f"Pengaturan {reg['name']}", expanded=(i == 0)):
+            z_name = st.text_input("Nama Region", value=reg["name"], key=f"rname_{rid}")
+            z_x = st.slider("Horizontal (%)", 0, 100, reg["x"], key=f"rx_{rid}")
+            z_y = st.slider("Vertikal (%)", 0, 100, reg["y"], key=f"ry_{rid}")
+            reg["name"] = z_name
+            reg["x"] = z_x
+            reg["y"] = z_y
+            if st.button("🗑️ Hapus Region", key=f"del_reg_{rid}", use_container_width=True):
+                delete_idx = i
+            else:
+                region_configs.append({"name": z_name, "x": z_x, "y": z_y})
+
+    if delete_idx is not None:
+        st.session_state["regions_list"].pop(delete_idx)
+        st.rerun()
 
 
 # ==========================================
