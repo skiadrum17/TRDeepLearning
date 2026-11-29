@@ -1,0 +1,72 @@
+[
+  {
+    "id": "20261128_152220_842662",
+    "type": "video",
+    "timestamp": "2026-11-28 15:25:31",
+    "filename": "YTDown.com_Shorts_Media_4VVwKCc0wTo_Pengibaran-Bendera-Merah-Putih_001_1080p.mp4",
+    "enhancement": "CLAHE (B:0, C:1.0)",
+    "before_count": 588,
+    "after_count": 481,
+    "regions": {
+      "Region 1": 3
+    },
+    "media_path": "history_data\\20261128_152220_842662.mp4",
+    "excel_path": "history_data\\20261128_152220_842662.xlsx"
+  },
+  {
+    "id": "20261128_151642_589722",
+    "type": "image",
+    "timestamp": "2026-11-28 15:16:42",
+    "filename": "Zurich Insurance_ Asia Campaign - Diego Verges Photo.jpg",
+    "enhancement": "CS (Contrast Stretching) (B:40, C:1.0)",
+    "before_count": 2,
+    "after_count": 3,
+    "regions": {
+      "Region 1": 3
+    },
+    "media_path": "history_data\\20261128_151642_589722.jpg",
+    "excel_path": "history_data\\20261128_151642_589722.xlsx"
+  },
+  {
+    "id": "20261121_233023_059255",
+    "type": "video",
+    "timestamp": "2026-11-21 23:33:22",
+    "filename": "YTDown.com_Shorts_Media__0GkVexCCoU_Pengibar-Bendera-Anak-SD_001_720p.mp4",
+    "enhancement": "None (Original) (B:40, C:0.5)",
+    "before_count": 870,
+    "after_count": 631,
+    "regions": {
+      "region": 5
+    },
+    "media_path": "history_data\\20261121_233023_059255.mp4",
+    "excel_path": "history_data\\20261121_233023_059255.xlsx"
+  },
+  {
+    "id": "20261121_232403_559734",
+    "type": "video",
+    "timestamp": "2026-11-21 23:26:45",
+    "filename": "YTDown.com_Shorts_Media_4VVwKCc0wTo_Pengibaran-Bendera-Merah-Putih_001_1080p.mp4",
+    "enhancement": "CLAHE (B:20, C:1.0)",
+    "before_count": 756,
+    "after_count": 622,
+    "regions": {
+      "region": 4
+    },
+    "media_path": "history_data\\20261121_232403_559734.mp4",
+    "excel_path": "history_data\\20261121_232403_559734.xlsx"
+  },
+  {
+    "id": "20261121_205225_125020",
+    "type": "video",
+    "timestamp": "2026-11-21 20:55:33",
+    "filename": "YTDown.com_Shorts_Media__0GkVexCCoU_Pengibar-Bendera-Anak-SD_001_720p.mp4",
+    "enhancement": "CLAHE (B:-20, C:0.8)",
+    "before_count": 1287,
+    "after_count": 657,
+    "regions": {
+      "Region": 1
+    },
+    "media_path": "history_data\\20261121_205225_125020.mp4",
+    "excel_path": "history_data\\20261121_205225_125020.xlsx"
+  }
+]
