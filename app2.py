@@ -690,6 +690,7 @@ with tab_vid:
 
             progress = st.progress(0, text="Memproses video...")
             frame_idx = 0
+            tracking_active = enable_tracking
 
             while cap.isOpened():
                 ret, frame = cap.read()
@@ -706,13 +707,18 @@ with tab_vid:
                 )
 
                 # Deteksi/Tracking Setelah Enhancement
-                if enable_tracking:
-                    res_a = model.track(enhanced_frame, conf=conf_thresh, classes=coco_filter, persist=True, verbose=False)
+                if tracking_active:
+                    try:
+                        res_a = model.track(enhanced_frame, conf=conf_thresh, classes=coco_filter, persist=True, verbose=False)
+                    except (ModuleNotFoundError, ImportError):
+                        tracking_active = False
+                        st.warning("Library `lap` tidak tersedia di server, mode tracking dialihkan ke deteksi standar (`predict`).")
+                        res_a = model.predict(enhanced_frame, conf=conf_thresh, classes=coco_filter, verbose=False)
                 else:
                     res_a = model.predict(enhanced_frame, conf=conf_thresh, classes=coco_filter, verbose=False)
 
                 ann_a, dets_a, reg_a, reg_ids_a = process_frame_detections(
-                    enhanced_frame, res_a, model, is_coco, selected_labels, regions, track_mode=enable_tracking
+                    enhanced_frame, res_a, model, is_coco, selected_labels, regions, track_mode=tracking_active
                 )
 
                 # Akumulasi data laporan
