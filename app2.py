@@ -2,6 +2,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 from datetime import datetime
 
@@ -715,9 +716,6 @@ with tab_vid:
             progress = st.progress(0, text="Memproses video...")
             frame_idx = 0
             tracking_active = enable_tracking
-            best_score = -1
-            best_frame_b = None
-            best_frame_a = None
 
             while cap.isOpened():
                 ret, frame = cap.read()
@@ -747,12 +745,6 @@ with tab_vid:
                 ann_a, dets_a, reg_a, reg_ids_a = process_frame_detections(
                     enhanced_frame, res_a, model, is_coco, selected_labels, regions, track_mode=tracking_active
                 )
-
-                score = len(dets_b) + len(dets_a)
-                if score >= best_score:
-                    best_score = score
-                    best_frame_b = ann_b
-                    best_frame_a = ann_a
 
                 # Akumulasi data laporan
                 all_dets_before.extend(dets_b)
@@ -789,6 +781,20 @@ with tab_vid:
             writer.release()
             progress.empty()
 
+            # Konversi ke H.264 agar video hasil bisa langsung diputar di browser (st.video)
+            if shutil.which("ffmpeg"):
+                h264_path = os.path.join(HISTORY_DIR, f"{entry_id}_h264.mp4")
+                conv = subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-i", out_vid_path,
+                        "-vcodec", "libx264", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", h264_path,
+                    ],
+                    capture_output=True,
+                )
+                if conv.returncode == 0 and os.path.exists(h264_path):
+                    os.replace(h264_path, out_vid_path)
+
             # Simpan Excel & History Video otomatis
             now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             meta = {
@@ -821,15 +827,14 @@ with tab_vid:
                 m2.metric("Total Deteksi (Setelah)", len(all_dets_after), delta=len(all_dets_after) - len(all_dets_before))
                 m3.metric("Total Region Aktif", len(regions))
 
-            if best_frame_b is not None and best_frame_a is not None:
-                with frame_box.container():
-                    c_left, c_right = st.columns(2)
-                    with c_left:
-                        st.subheader("Sebelum Enhancement")
-                        st.image(cv2.cvtColor(best_frame_b, cv2.COLOR_BGR2RGB), use_container_width=True)
-                    with c_right:
-                        st.subheader(f"Setelah Enhancement ({enhance_method})")
-                        st.image(cv2.cvtColor(best_frame_a, cv2.COLOR_BGR2RGB), use_container_width=True)
+            with frame_box.container():
+                c_left, c_right = st.columns(2)
+                with c_left:
+                    st.subheader("Video Asli (Diupload)")
+                    st.video(uploaded_vid.getvalue())
+                with c_right:
+                    st.subheader(f"Video Hasil Deteksi ({enhance_method})")
+                    st.video(out_vid_path)
 
             st.success("Video selesai diproses dan otomatis tersimpan! Untuk mengunduh video & laporan Excel, silakan buka tab **🗂️ Riwayat Deteksi**.")
 
